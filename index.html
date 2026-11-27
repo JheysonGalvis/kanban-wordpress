@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CursoFlow Kanban · Tablero de Avance</title>
+    <meta
+      name="description"
+      content="Tablero Kanban minimalista en modo oscuro con inicio de sesión de Google, persistencia en Firestore por usuario y precarga de 25 lecciones de WordPress."
+    />
+    <meta property="og:title" content="CursoFlow Kanban · Tablero de Avance" />
+    <meta
+      property="og:description"
+      content="Tablero Kanban minimalista en modo oscuro con inicio de sesión de Google, persistencia en Firestore por usuario y precarga de 25 lecciones de WordPress."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Tipografía moderna: Plus Jakarta Sans + JetBrains Mono para contadores tabulares -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- Fondo ambiental sutil en tonos negro profundo, azul eléctrico y violeta -->
+    <div class="ambient-backdrop" aria-hidden="true">
+      <div class="ambient-glow ambient-glow-blue"></div>
+      <div class="ambient-glow ambient-glow-violet"></div>
+    </div>
+
+    <!-- =========================================================
+         ESTADO DE CARGA INICIAL DE SESIÓN
+         ========================================================= -->
+    <section id="auth-loading" class="auth-loading-screen" aria-live="polite">
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <p class="loading-label">Verificando sesión en la nube...</p>
+    </section>
+
+    <!-- =========================================================
+         PANTALLA DE BIENVENIDA / BLOQUEO (SIN SESIÓN ACTIVA)
+         ========================================================= -->
+    <main id="auth-screen" class="auth-screen hidden" aria-labelledby="auth-title">
+      <div class="auth-card glass-surface">
+        <div class="auth-brand">
+          <svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="7" stroke="url(#brandGrad)" stroke-width="1.75" />
+            <rect x="6.5" y="7" width="4" height="14" rx="1.5" fill="#3b82f6" />
+            <rect x="12" y="7" width="4" height="9.5" rx="1.5" fill="#6366f1" />
+            <rect x="17.5" y="7" width="4" height="12" rx="1.5" fill="#8b5cf6" />
+            <defs>
+              <linearGradient id="brandGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#3b82f6" />
+                <stop offset="1" stop-color="#8b5cf6" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="brand-name">CursoFlow</span>
+        </div>
+
+        <h1 id="auth-title" class="auth-heading">
+          Gestiona el avance de tu curso y proyecto en un tablero privado en la nube.
+        </h1>
+
+        <p class="auth-subtitle">
+          Organiza tus clases entre <strong>Pendiente</strong>, <strong>En progreso</strong> y
+          <strong>Hecho</strong> con guardado automático por usuario en Firebase Firestore.
+        </p>
+
+        <div class="auth-highlights" aria-label="Características principales">
+          <div class="highlight-item">
+            <span class="highlight-title">Espacio privado por usuario</span>
+            <span class="highlight-desc">Sincronización instantánea vinculada a tu cuenta de Google.</span>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-title">Temario base de 25 lecciones</span>
+            <span class="highlight-desc">Carga la ruta completa de WordPress con un solo clic.</span>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-title">Arrastrar y soltar fluido</span>
+            <span class="highlight-desc">Mueve tarjetas entre columnas con actualización automática.</span>
+          </div>
+        </div>
+
+        <button id="btn-google-login" type="button" class="btn-google">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="#4285F4"
+              d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+            />
+            <path
+              fill="#34A853"
+              d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+            />
+            <path
+              fill="#EA4335"
+              d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+            />
+          </svg>
+          <span>Iniciar sesión con Google</span>
+        </button>
+
+        <p id="auth-error" class="auth-error hidden" role="alert"></p>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         APLICACIÓN PRINCIPAL DEL TABLERO KANBAN (SESIÓN ACTIVA)
+         ========================================================= -->
+    <div id="app-shell" class="app-shell hidden">
+      <!-- Barra superior de navegación y usuario -->
+      <header class="topbar">
+        <div class="topbar-brand">
+          <svg class="brand-mark" width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="7" stroke="url(#brandGradHeader)" stroke-width="1.75" />
+            <rect x="6.5" y="7" width="4" height="14" rx="1.5" fill="#3b82f6" />
+            <rect x="12" y="7" width="4" height="9.5" rx="1.5" fill="#6366f1" />
+            <rect x="17.5" y="7" width="4" height="12" rx="1.5" fill="#8b5cf6" />
+            <defs>
+              <linearGradient id="brandGradHeader" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#3b82f6" />
+                <stop offset="1" stop-color="#8b5cf6" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="brand-name">CursoFlow</span>
+        </div>
+
+        <div class="topbar-user">
+          <div class="user-profile">
+            <div class="avatar-frame">
+              <img
+                id="user-avatar"
+                class="user-avatar hidden"
+                src=""
+                alt="Foto de perfil"
+                referrerpolicy="no-referrer"
+              />
+              <span id="user-initials" class="user-initials" aria-hidden="true">U</span>
+            </div>
+            <span id="user-name" class="user-name">Usuario</span>
+          </div>
+
+          <button id="btn-logout" type="button" class="btn btn-ghost">
+            Cerrar sesión
+          </button>
+        </div>
+      </header>
+
+      <!-- Barra de herramientas: Progreso, búsqueda y acciones principales -->
+      <section class="toolbar" aria-label="Acciones del tablero">
+        <div class="toolbar-left">
+          <div class="progress-block">
+            <div class="progress-header">
+              <h1 class="board-title">Tablero del curso</h1>
+              <span id="progress-summary" class="progress-summary tabular-nums">
+                0 / 0 completadas · 0%
+              </span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-track">
+              <div id="progress-bar-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="search-wrapper">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="search-input"
+              type="search"
+              class="search-input"
+              placeholder="Filtrar por título o módulo..."
+              aria-label="Filtrar tareas por título o módulo"
+            />
+          </div>
+        </div>
+
+        <div class="toolbar-actions">
+          <button id="btn-new-task" type="button" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Nueva tarea</span>
+          </button>
+
+          <button id="btn-load-curriculum" type="button" class="btn btn-accent">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+            <span>Cargar temario base (25 clases)</span>
+          </button>
+
+          <button id="btn-clear-board" type="button" class="btn btn-danger-outline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+            <span>Limpiar tablero</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Alerta de error de red / permisos / cuota -->
+      <div id="app-alert" class="app-alert hidden" role="alert">
+        <span id="app-alert-message"></span>
+        <button id="btn-dismiss-alert" type="button" class="alert-close" aria-label="Cerrar aviso">
+          ✕
+        </button>
+      </div>
+
+      <!-- Tablero Kanban de 3 columnas fijas -->
+      <main class="kanban-board" aria-label="Columnas del tablero Kanban">
+        <!-- Columna 1: Pendiente -->
+        <section class="kanban-column glass-surface" data-status="pendiente" aria-labelledby="heading-pendiente">
+          <header class="column-header">
+            <div class="column-title-group">
+              <span class="column-indicator column-indicator-pending" aria-hidden="true"></span>
+              <h2 id="heading-pendiente" class="column-title">Pendiente</h2>
+              <span id="count-pendiente" class="column-count tabular-nums">0</span>
+            </div>
+            <button
+              type="button"
+              class="btn-column-add"
+              data-quick-add="pendiente"
+              title="Agregar tarea en Pendiente"
+              aria-label="Agregar tarea en Pendiente"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+          </header>
+          <div id="col-pendiente" class="column-list" data-status="pendiente"></div>
+        </section>
+
+        <!-- Columna 2: En progreso -->
+        <section class="kanban-column glass-surface" data-status="en_progreso" aria-labelledby="heading-en_progreso">
+          <header class="column-header">
+            <div class="column-title-group">
+              <span class="column-indicator column-indicator-progress" aria-hidden="true"></span>
+              <h2 id="heading-en_progreso" class="column-title">En progreso</h2>
+              <span id="count-en_progreso" class="column-count tabular-nums">0</span>
+            </div>
+            <button
+              type="button"
+              class="btn-column-add"
+              data-quick-add="en_progreso"
+              title="Agregar tarea en En progreso"
+              aria-label="Agregar tarea en En progreso"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+          </header>
+          <div id="col-en_progreso" class="column-list" data-status="en_progreso"></div>
+        </section>
+
+        <!-- Columna 3: Hecho -->
+        <section class="kanban-column glass-surface" data-status="hecho" aria-labelledby="heading-hecho">
+          <header class="column-header">
+            <div class="column-title-group">
+              <span class="column-indicator column-indicator-done" aria-hidden="true"></span>
+              <h2 id="heading-hecho" class="column-title">Hecho</h2>
+              <span id="count-hecho" class="column-count tabular-nums">0</span>
+            </div>
+            <button
+              type="button"
+              class="btn-column-add"
+              data-quick-add="hecho"
+              title="Agregar tarea en Hecho"
+              aria-label="Agregar tarea en Hecho"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+          </header>
+          <div id="col-hecho" class="column-list" data-status="hecho"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- =========================================================
+         MODAL: CREAR / EDITAR TAREA
+         ========================================================= -->
+    <div id="task-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+      <div class="modal-panel glass-surface">
+        <header class="modal-header">
+          <h2 id="task-modal-title" class="modal-title">Nueva tarea</h2>
+          <button id="btn-close-task-modal" type="button" class="btn-icon-close" aria-label="Cerrar modal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+
+        <form id="task-form" class="modal-form">
+          <div class="form-field">
+            <label for="task-title-input" class="form-label">Título</label>
+            <input
+              id="task-title-input"
+              type="text"
+              class="form-input"
+              placeholder="Ej. Configurar dominio y SSL en WordPress"
+              maxlength="200"
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="task-desc-input" class="form-label">Descripción</label>
+            <textarea
+              id="task-desc-input"
+              class="form-textarea"
+              rows="4"
+              maxlength="1000"
+              placeholder="Notas breves, objetivos o módulo correspondiente..."
+            ></textarea>
+          </div>
+
+          <div class="form-field">
+            <label for="task-status-select" class="form-label">Estado / Columna</label>
+            <select id="task-status-select" class="form-select">
+              <option value="pendiente">Pendiente</option>
+              <option value="en_progreso">En progreso</option>
+              <option value="hecho">Hecho</option>
+            </select>
+          </div>
+
+          <!-- Confirmación inline para eliminar dentro del modal de edición -->
+          <div id="delete-confirm-box" class="delete-confirm-box hidden">
+            <span class="delete-confirm-text">¿Eliminar esta tarea de forma permanente?</span>
+            <div class="delete-confirm-actions">
+              <button id="btn-cancel-delete" type="button" class="btn btn-ghost btn-sm">Cancelar</button>
+              <button id="btn-confirm-delete" type="button" class="btn btn-danger btn-sm">Sí, eliminar</button>
+            </div>
+          </div>
+
+          <footer class="modal-footer">
+            <div class="modal-footer-left">
+              <button id="btn-delete-task" type="button" class="btn btn-danger-outline hidden">
+                Eliminar tarea
+              </button>
+            </div>
+            <div class="modal-footer-right">
+              <button id="btn-cancel-task" type="button" class="btn btn-ghost">Cancelar</button>
+              <button id="btn-save-task" type="submit" class="btn btn-primary">Guardar tarea</button>
+            </div>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: CONFIRMACIÓN DE ACCIONES MASIVAS
+         ========================================================= -->
+    <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+      <div class="modal-panel modal-panel-compact glass-surface">
+        <header class="modal-header">
+          <h2 id="confirm-modal-title" class="modal-title">Confirmar acción</h2>
+          <button id="btn-close-confirm-modal" type="button" class="btn-icon-close" aria-label="Cerrar confirmación">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="confirm-body">
+          <p id="confirm-modal-message" class="confirm-message"></p>
+        </div>
+
+        <footer class="modal-footer">
+          <div class="modal-footer-left"></div>
+          <div class="modal-footer-right">
+            <button id="btn-cancel-confirm" type="button" class="btn btn-ghost">Cancelar</button>
+            <button id="btn-accept-confirm" type="button" class="btn btn-primary">Confirmar</button>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Contenedor de notificaciones toast -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

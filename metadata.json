@@ -1,0 +1,6 @@
+{
+  "name": "CursoFlow Kanban",
+  "description": "Tablero Kanban minimalista en modo oscuro con inicio de sesión de Google, persistencia en Firestore por usuario y precarga de 25 lecciones de WordPress.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

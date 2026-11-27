@@ -1,0 +1,12 @@
+{
+  "projectId": "mi-presupuesto-mensual",
+  "appId": "1:21077892796:web:06b158b8be48bc00703ab9",
+  "apiKey": "AIzaSyB8x62RGoFH6q-Q-YhxJmQz6iF9CUbA2dg",
+  "authDomain": "mi-presupuesto-mensual.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-c37a43ae-e686-4758-a916-123d176955cc",
+  "storageBucket": "mi-presupuesto-mensual.firebasestorage.app",
+  "messagingSenderId": "21077892796",
+  "measurementId": "",
+  "oAuthClientId": "21077892796-qurgql9qsmmpfaluc9gb98sddugf9k6r.apps.googleusercontent.com",
+  "recaptchaSiteKey": ""
+}
